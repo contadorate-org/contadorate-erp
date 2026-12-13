@@ -1,0 +1,51 @@
+rules_version = '2';
+
+// Reglas de seguridad — Facturación e Inventario (Contador'ate)
+// Roles:  admin   = superusuario de la firma: crea empresas y usuarios, y ve los datos de todas.
+//         cliente = usuario de una empresa: solo ve y edita los datos de SU empresa (clienteId).
+// El rol de cada persona vive en /usuarios/{uid}. Los datos de cada empresa viven en
+// /empresas/{empresaId}/...  (clientes, productos, facturas, movs, gastos, config).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() { return request.auth != null; }
+
+    function perfil() {
+      return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data;
+    }
+
+    function tienePerfil() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid));
+    }
+
+    function isAdmin() {
+      return tienePerfil() && perfil().role == 'admin' && perfil().activo == true;
+    }
+
+    function isCliente() {
+      return tienePerfil() && perfil().role == 'cliente' && perfil().activo == true;
+    }
+
+    // Cada usuario lee su propio perfil; solo un superusuario crea o edita perfiles.
+    // Nadie puede borrar perfiles (se desactivan con activo = false).
+    match /usuarios/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow create, update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // Ficha de la empresa (razón social, NIT, activa). El cliente solo puede leer la suya.
+    match /empresas/{empresaId} {
+      allow read: if isAdmin() || (isCliente() && perfil().clienteId == empresaId);
+      allow create, update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // Todos los datos de la empresa: clientes, productos, facturas, movs, gastos y config.
+    match /empresas/{empresaId}/{documento=**} {
+      allow read, write: if isAdmin() || (isCliente() && perfil().clienteId == empresaId);
+    }
+  }
+}
