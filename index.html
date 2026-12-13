@@ -118,8 +118,8 @@ const CATS=['Energía eléctrica','Agua y alcantarillado','Gas','Internet y tele
 /* ---------- Respaldo: Firebase (nube) o almacenamiento local (demostración) ----------
    Cada empresa cliente guarda su información en  empresas/{empresaId}/...  y las reglas de
    seguridad (firestore.rules) solo dejan entrar a sus usuarios o al superusuario. */
-const firebaseConfig={apiKey:"TU_API_KEY",authDomain:"TU_PROYECTO.firebaseapp.com",projectId:"TU_PROYECTO",storageBucket:"TU_PROYECTO.firebasestorage.app",messagingSenderId:"TU_ID",appId:"TU_APP_ID"};
-const NUBE=!/^TU_/.test(firebaseConfig.apiKey)&&typeof firebase!=='undefined';
+const firebaseConfig={apiKey:"AIzaSyCLLWGd5YU7t2eMUouJIbaqsfNcjhVvGvg",authDomain:"contadorate-erp.firebaseapp.com",projectId:"contadorate-erp",storageBucket:"contadorate-erp.firebasestorage.app",messagingSenderId:"158445020593",appId:"1:158445020593:web:f0f888f27e08459a6ec990"};
+const NUBE=!/^TU_/.test(firebaseConfig.apiKey);
 function backendLocal(){
  const K='cat_local_fs_v1';let M=JSON.parse(localStorage.getItem(K)||'{}');const persist=()=>localStorage.setItem(K,JSON.stringify(M)),cp=o=>JSON.parse(JSON.stringify(o));
  const ref=path=>({id:path.split('/').pop(),path,async get(){const d=M[path];return{exists:d!==undefined,id:path.split('/').pop(),data:()=>d===undefined?undefined:cp(d)}},
@@ -135,7 +135,9 @@ function backendNube(){firebase.initializeApp(firebaseConfig);const auth=firebas
  return{demo:false,auth,db,ts:()=>firebase.firestore.FieldValue.serverTimestamp(),reset:e=>auth.sendPasswordResetEmail(e),
   async crearAuth(email,pass){/* app secundaria: crea el login sin cerrar la sesión del superusuario */
    const sec=firebase.initializeApp(firebaseConfig,'Secondary-'+Date.now());try{const c=await sec.auth().createUserWithEmailAndPassword(email,pass);const uid=c.user.uid;await sec.auth().signOut();return uid}finally{await sec.delete()}}}}
-const FB=NUBE?backendNube():backendLocal();
+/* Si hay configuración pero el SDK de Firebase no cargó, no se cae a modo demostración: se avisa. */
+function backendSinSdk(){const f=async()=>{throw {message:'No se pudo cargar Firebase. Revisa tu conexión a internet y recarga la página.'}};return{demo:false,sinSdk:true,auth:{onAuthStateChanged(cb){setTimeout(()=>cb(null),0)},signInWithEmailAndPassword:f,signOut:async()=>{},sendPasswordResetEmail:f},db:null,reset:f,crearAuth:f,ts:()=>null}}
+const FB=NUBE?(typeof firebase!=='undefined'?backendNube():backendSinSdk()):backendLocal();
 let PERFIL=null,CID=null,EMPRESAS=[],USUARIOS=[],SNAP={},tmG=null,guardando=false,cola=false;
 const esAdmin=()=>!!PERFIL&&PERFIL.role==='admin';
 const COLS={clientes:'id',productos:'id',facturas:'num',movs:'id',gastos:'id'};
@@ -447,6 +449,7 @@ function crearDemoDB(){const sd=seed();DB=Object.assign(emptyDB(),{clientes:sd.c
 const msgLogin=(t,ok)=>{const e=$('login-msg');e.style.color=ok?'var(--ok)':'';e.textContent=t||''};
 const errAuth=e=>({'auth/invalid-email':'Correo inválido.','auth/user-disabled':'Usuario deshabilitado.','auth/user-not-found':'No existe una cuenta con ese correo.','auth/wrong-password':'Contraseña incorrecta.','auth/invalid-credential':'Correo o contraseña incorrectos.','auth/too-many-requests':'Demasiados intentos. Intenta más tarde.','auth/email-already-in-use':'Ya existe un usuario con ese correo.','auth/weak-password':'La contraseña es muy débil (mínimo 6 caracteres).','auth/operation-not-allowed':'El acceso por correo y contraseña no está habilitado en Firebase.'}[e.code]||('Error: '+e.message));
 function mostrarLogin(){$('app-view').style.display='none';$('login-view').style.display='flex';$('login-campos').style.display=FB.demo?'none':'block';$('login-btn').textContent=FB.demo?'Entrar en modo demostración':'Iniciar sesión';
+ if(FB.sinSdk)msgLogin('No se pudo cargar Firebase. Revisa tu conexión a internet y recarga la página.');
  if(FB.demo)msgLogin('Modo demostración: los datos se guardan solo en este navegador. Sin contraseñas.',true)}
 async function entrar(){$('login-view').style.display='none';$('app-view').style.display='grid';
  if(esAdmin())await cargarEmpresas();

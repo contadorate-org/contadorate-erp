@@ -41,7 +41,7 @@ Guía para dejar la app funcionando con Firebase en el plan gratuito (Spark), ig
 ## 5. Publicar la app
 
 - **GitHub Pages**: repositorio nuevo, sube `index.html` (y `firestore.rules`, `SETUP.md`), **Settings → Pages → main / root**.
-- Agrega la URL publicada en **Authentication → Settings → Authorized domains**; sin esto el login falla.
+- Agrega el dominio `contadorate-org.github.io` en **Authentication → Settings → Authorized domains**; sin esto el login falla.
 - En el portal no hay que tocar código: entra a `admin.html` del portal → **Aplicaciones → Nueva** y crea la tarjeta:
   - Nombre: `Facturación e Inventario`
   - Categoría: `Facturación`
