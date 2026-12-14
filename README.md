@@ -1,4 +1,4 @@
-# Facturación e Inventario — Contador'ate
+# Contador'ate ERP — Enterprise Resource Planning
 
 Aplicación web de un solo archivo (`index.html`) para facturar, controlar inventario (costo promedio calculado con movimientos), registrar gastos de operación y sacar informes de ventas y utilidades. Cada empresa cliente tiene sus datos separados y entra con el usuario y la contraseña que le asigna el superusuario de la firma.
 

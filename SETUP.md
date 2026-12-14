@@ -1,4 +1,4 @@
-# Configuración — Facturación e Inventario (Contador'ate)
+# Configuración — Contador'ate ERP (Enterprise Resource Planning)
 
 Guía para dejar la app funcionando con Firebase en el plan gratuito (Spark), igual que la herramienta de Costeo de Importaciones. La app funciona en **modo demostración** (datos solo en el navegador, sin contraseñas) mientras no se pegue la configuración de Firebase en `index.html`.
 
@@ -43,7 +43,7 @@ Guía para dejar la app funcionando con Firebase en el plan gratuito (Spark), ig
 - **GitHub Pages**: repositorio nuevo, sube `index.html` (y `firestore.rules`, `SETUP.md`), **Settings → Pages → main / root**.
 - Agrega el dominio `contadorate-org.github.io` en **Authentication → Settings → Authorized domains**; sin esto el login falla.
 - En el portal no hay que tocar código: entra a `admin.html` del portal → **Aplicaciones → Nueva** y crea la tarjeta:
-  - Nombre: `Facturación e Inventario`
+  - Nombre: `Contador'ate ERP`
   - Categoría: `Facturación`
   - Descripción: `Facturas, inventario con costo promedio, gastos e informes de ventas y utilidades por empresa.`
   - URL: la dirección publicada de GitHub Pages (déjala vacía para mostrar «En preparación»)

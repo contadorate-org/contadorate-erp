@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Reglas de seguridad — Facturación e Inventario (Contador'ate)
+// Reglas de seguridad — Contador'ate ERP
 // Roles:  admin   = superusuario de la firma: crea empresas y usuarios, y ve los datos de todas.
 //         cliente = usuario de una empresa: solo ve y edita los datos de SU empresa (clienteId).
 // El rol de cada persona vive en /usuarios/{uid}. Los datos de cada empresa viven en
